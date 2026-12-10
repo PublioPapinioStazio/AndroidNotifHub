@@ -66,7 +66,10 @@ class NotificationProcessor(
         val fresh = chat.messages.filter { it.timestamp >= car.since - CLOCK_TOLERANCE_MS }
         val added = messages.store(chat.ref, fresh, receivedAt)
         log(Outcome.FORWARDED, new = added)
-        if (added > 0) notifier.show(chat.ref, messages.unread(chat.ref.packageName, chat.ref.chatKey))
+        if (added > 0) {
+            notifier.rememberAppearance(chat.ref, sbn)
+            notifier.show(chat.ref, messages.unread(chat.ref.packageName, chat.ref.chatKey))
+        }
     }
 
     private suspend fun handleRemoved(

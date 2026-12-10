@@ -12,6 +12,7 @@ import org.ppstazio.androidnotifhub.container
 import org.ppstazio.androidnotifhub.data.ExcludedChat
 import org.ppstazio.androidnotifhub.data.HubSettings
 import org.ppstazio.androidnotifhub.data.MessageEntity
+import org.ppstazio.androidnotifhub.data.PhoneVisibility
 import org.ppstazio.androidnotifhub.data.ReplyMode
 import org.ppstazio.androidnotifhub.listener.DiagEntry
 import org.ppstazio.androidnotifhub.model.SourceApp
@@ -41,6 +42,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setReplyMode(mode: ReplyMode) {
         viewModelScope.launch { container.settings.setReplyMode(mode) }
+    }
+
+    fun setPhoneVisibility(visibility: PhoneVisibility) {
+        viewModelScope.launch { container.settings.setPhoneVisibility(visibility) }
     }
 
     fun exclude(chat: ExcludedChat) {

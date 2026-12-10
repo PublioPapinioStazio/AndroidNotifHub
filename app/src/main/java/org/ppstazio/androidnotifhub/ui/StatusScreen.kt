@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,6 +45,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.ppstazio.androidnotifhub.BuildConfig
 import org.ppstazio.androidnotifhub.R
+import org.ppstazio.androidnotifhub.data.PhoneVisibility
 import org.ppstazio.androidnotifhub.data.ReplyMode
 import org.ppstazio.androidnotifhub.listener.HubNotificationListener
 import org.ppstazio.androidnotifhub.model.SourceApp
@@ -113,13 +115,23 @@ fun StatusScreen(viewModel: MainViewModel, onOpen: (Screen) -> Unit) {
                         )
                     }
                     HorizontalDivider()
-                    Text(stringResource(R.string.reply_mode), style = MaterialTheme.typography.bodyLarge)
-                    Text(stringResource(R.string.reply_mode_desc), style = MaterialTheme.typography.bodySmall)
-                    Column(Modifier.selectableGroup()) {
-                        ReplyMode.entries.forEach { mode ->
-                            ReplyModeRow(mode, selected = settings.replyMode == mode, onSelect = { viewModel.setReplyMode(mode) })
-                        }
-                    }
+                    OptionGroup(
+                        title = stringResource(R.string.phone_visibility),
+                        description = stringResource(R.string.phone_visibility_desc),
+                        options = PhoneVisibility.entries,
+                        selected = settings.phoneVisibility,
+                        label = ::phoneVisibilityLabel,
+                        onSelect = viewModel::setPhoneVisibility,
+                    )
+                    HorizontalDivider()
+                    OptionGroup(
+                        title = stringResource(R.string.reply_mode),
+                        description = stringResource(R.string.reply_mode_desc),
+                        options = ReplyMode.entries,
+                        selected = settings.replyMode,
+                        label = ::replyModeLabel,
+                        onSelect = viewModel::setReplyMode,
+                    )
                     HorizontalDivider()
                     OutlinedButton(onClick = viewModel::sendTestNotification, enabled = postGranted) {
                         Text(stringResource(R.string.test_notification))
@@ -204,13 +216,41 @@ private fun SwitchRow(title: String, description: String?, checked: Boolean, onC
     }
 }
 
+/** Gruppo di opzioni a scelta singola, con titolo e descrizione. */
 @Composable
-private fun ReplyModeRow(mode: ReplyMode, selected: Boolean, onSelect: () -> Unit) {
-    val label = when (mode) {
-        ReplyMode.VISIBLE -> R.string.reply_mode_visible
-        ReplyMode.INVISIBLE -> R.string.reply_mode_invisible
-        ReplyMode.NONE -> R.string.reply_mode_none
+private fun <T> OptionGroup(
+    title: String,
+    description: String,
+    options: List<T>,
+    selected: T,
+    label: (T) -> Int,
+    onSelect: (T) -> Unit,
+) {
+    Text(title, style = MaterialTheme.typography.bodyLarge)
+    Text(description, style = MaterialTheme.typography.bodySmall)
+    Column(Modifier.selectableGroup()) {
+        options.forEach { option ->
+            OptionRow(stringResource(label(option)), selected = option == selected, onSelect = { onSelect(option) })
+        }
     }
+}
+
+@StringRes
+private fun replyModeLabel(mode: ReplyMode): Int = when (mode) {
+    ReplyMode.VISIBLE -> R.string.reply_mode_visible
+    ReplyMode.INVISIBLE -> R.string.reply_mode_invisible
+    ReplyMode.NONE -> R.string.reply_mode_none
+}
+
+@StringRes
+private fun phoneVisibilityLabel(visibility: PhoneVisibility): Int = when (visibility) {
+    PhoneVisibility.NORMAL -> R.string.phone_visibility_normal
+    PhoneVisibility.SILENT -> R.string.phone_visibility_silent
+    PhoneVisibility.MINIMIZED -> R.string.phone_visibility_minimized
+}
+
+@Composable
+private fun OptionRow(label: String, selected: Boolean, onSelect: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -219,7 +259,7 @@ private fun ReplyModeRow(mode: ReplyMode, selected: Boolean, onSelect: () -> Uni
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(stringResource(label), modifier = Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyMedium)
+        Text(label, modifier = Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

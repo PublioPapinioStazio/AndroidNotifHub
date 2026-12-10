@@ -38,7 +38,7 @@ class AppContainer(app: Application) {
     val processor = NotificationProcessor(scope, settings, messages, connection, notifier, diagnostics)
 
     init {
-        notifier.createChannel()
+        notifier.createChannels()
         scope.launch { messages.purgeOld() }
     }
 }

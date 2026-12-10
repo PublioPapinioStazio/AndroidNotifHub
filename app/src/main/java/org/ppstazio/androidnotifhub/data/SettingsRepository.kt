@@ -21,6 +21,12 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 /** Come pubblicare l'azione Rispondi, che Android Auto richiede ma che in questa app non invia nulla. */
 enum class ReplyMode { VISIBLE, INVISIBLE, NONE }
 
+/**
+ * Quanto è visibile sul telefono la nostra copia per l'auto. Android Auto mostra solo le notifiche presenti sul
+ * telefono, quindi non si può nascondere del tutto: si può solo renderla discreta.
+ */
+enum class PhoneVisibility { NORMAL, SILENT, MINIMIZED }
+
 data class ExcludedChat(
     val packageName: String,
     val chatKey: String,
@@ -31,6 +37,7 @@ data class HubSettings(
     val enabledApps: Set<SourceApp> = SourceApp.entries.toSet(),
     val simulateCar: Boolean = false,
     val replyMode: ReplyMode = ReplyMode.VISIBLE,
+    val phoneVisibility: PhoneVisibility = PhoneVisibility.NORMAL,
     val excludedChats: List<ExcludedChat> = emptyList(),
 ) {
     fun isExcluded(packageName: String, chatKey: String): Boolean =
@@ -60,6 +67,10 @@ class SettingsRepository(context: Context, scope: CoroutineScope) {
         store.edit { it[REPLY_MODE] = mode.name }
     }
 
+    suspend fun setPhoneVisibility(visibility: PhoneVisibility) {
+        store.edit { it[PHONE_VISIBILITY] = visibility.name }
+    }
+
     suspend fun exclude(chat: ExcludedChat) {
         store.edit { prefs ->
             val others = prefs[EXCLUDED].orEmpty().filterNot { decode(it)?.isSameChat(chat) == true }
@@ -78,12 +89,15 @@ class SettingsRepository(context: Context, scope: CoroutineScope) {
         simulateCar = this[SIMULATE_CAR] ?: false,
         replyMode = this[REPLY_MODE]?.let { name -> ReplyMode.entries.firstOrNull { it.name == name } }
             ?: ReplyMode.VISIBLE,
+        phoneVisibility = this[PHONE_VISIBILITY]?.let { name -> PhoneVisibility.entries.firstOrNull { it.name == name } }
+            ?: PhoneVisibility.NORMAL,
         excludedChats = this[EXCLUDED].orEmpty().mapNotNull(::decode).sortedBy { it.chatTitle.lowercase() },
     )
 
     private companion object {
         val SIMULATE_CAR = booleanPreferencesKey("simulate_car")
         val REPLY_MODE = stringPreferencesKey("reply_mode")
+        val PHONE_VISIBILITY = stringPreferencesKey("phone_visibility")
         val EXCLUDED = stringSetPreferencesKey("excluded_chats")
         const val SEPARATOR = '\u001F'
 

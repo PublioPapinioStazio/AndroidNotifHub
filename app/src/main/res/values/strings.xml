@@ -3,6 +3,8 @@
 
     <!-- Notifiche in auto -->
     <string name="channel_name">Messaggi in auto</string>
+    <string name="channel_silent_name">Messaggi in auto (silenziosi)</string>
+    <string name="channel_min_name">Messaggi in auto (minimi)</string>
     <string name="channel_description">Copie delle notifiche di Telegram e WhatsApp mostrate in Android Auto</string>
     <string name="me">Io</string>
     <string name="action_reply">Rispondi</string>
@@ -34,6 +36,11 @@
     <string name="car_disconnected">Non collegato</string>
     <string name="simulate_car">Simula collegamento</string>
     <string name="simulate_car_desc">Solo nella versione di sviluppo: l\'app si comporta come se il telefono fosse collegato ad Android Auto.</string>
+    <string name="phone_visibility">Visibilità sul telefono</string>
+    <string name="phone_visibility_desc">Android Auto mostra solo le notifiche presenti sul telefono, quindi la copia per l\'auto non si può nascondere del tutto: si può renderla discreta. Verifica in auto che compaia ancora.</string>
+    <string name="phone_visibility_normal">Normale</string>
+    <string name="phone_visibility_silent">Silenziosa: niente suono né comparsa in alto</string>
+    <string name="phone_visibility_minimized">Minima: in fondo alla tendina, senza icona nella barra</string>
     <string name="reply_mode">Azione Rispondi</string>
     <string name="reply_mode_desc">Android Auto richiede l\'azione Rispondi, che in questa app non invia nulla. Se in auto le notifiche non compaiono, prova un\'altra variante.</string>
     <string name="reply_mode_visible">Visibile</string>
