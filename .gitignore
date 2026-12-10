@@ -14,3 +14,7 @@ local.properties
 /app/release/
 *.jks
 *.keystore
+.env
+keystore.properties
+signing.properties
+*.hprof
