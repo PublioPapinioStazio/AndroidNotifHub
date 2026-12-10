@@ -54,8 +54,9 @@ class NotificationProcessor(
         if (chat == null) return log(Outcome.NOT_MESSAGE)
         val current = settings.current()
         if (app !in current.enabledApps) return log(Outcome.APP_DISABLED)
+        // In auto solo chat dirette: gruppi e canali generano raffiche di messaggi che distraggono dalla guida.
+        if (chat.ref.isGroup) return log(Outcome.GROUP)
         if (current.isExcluded(chat.ref.packageName, chat.ref.chatKey)) return log(Outcome.EXCLUDED)
-        if (MuteFilter.isSilent(ranking)) return log(Outcome.SILENT)
 
         val car = connection.state.value
         if (!car.connected) return log(Outcome.NOT_CONNECTED)

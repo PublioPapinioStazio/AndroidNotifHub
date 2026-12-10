@@ -15,14 +15,14 @@ import java.util.concurrent.atomic.AtomicLong
 enum class Outcome(@param:StringRes val label: Int) {
     FORWARDED(R.string.outcome_forwarded),
     NOT_CONNECTED(R.string.outcome_not_connected),
-    SILENT(R.string.outcome_silent),
+    GROUP(R.string.outcome_group),
     EXCLUDED(R.string.outcome_excluded),
     APP_DISABLED(R.string.outcome_app_disabled),
     NOT_MESSAGE(R.string.outcome_not_message),
     REMOVED(R.string.outcome_removed),
 }
 
-/** Dati che il sistema associa alla notifica: servono a riconoscere le chat silenziate. */
+/** Dati che il sistema associa alla notifica (canale, importanza): mostrati in diagnostica. */
 data class RankingInfo(
     val importance: Int,
     val ambient: Boolean,
@@ -84,7 +84,7 @@ data class DiagEntry(
     val removalReason: Int? = null,
 )
 
-/** Ultime notifiche lette, solo in memoria: servono a tarare il filtro delle chat silenziate. */
+/** Ultime notifiche lette, solo in memoria: servono a capire perché un messaggio è stato inoltrato o scartato. */
 class DiagnosticsLog {
 
     private val counter = AtomicLong()

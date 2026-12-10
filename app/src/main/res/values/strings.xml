@@ -42,6 +42,7 @@
     <string name="test_notification">Invia notifica di prova</string>
 
     <string name="section_apps">App</string>
+    <string name="apps_direct_only">Solo chat dirette: i messaggi di gruppi e canali non arrivano mai in auto.</string>
     <string name="app_installed">Installata: %1$s</string>
     <string name="app_not_installed">Non installata</string>
 
@@ -79,7 +80,7 @@
 
     <string name="outcome_forwarded">Inoltrata</string>
     <string name="outcome_not_connected">Non inoltrata: Android Auto non collegato</string>
-    <string name="outcome_silent">Scartata: notifica silenziosa</string>
+    <string name="outcome_group">Scartata: chat di gruppo</string>
     <string name="outcome_excluded">Scartata: chat esclusa</string>
     <string name="outcome_app_disabled">Scartata: app disattivata</string>
     <string name="outcome_not_message">Ignorata: non è un messaggio</string>

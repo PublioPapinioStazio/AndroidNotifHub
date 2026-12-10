@@ -128,6 +128,7 @@ fun StatusScreen(viewModel: MainViewModel, onOpen: (Screen) -> Unit) {
             }
             item {
                 SectionCard(stringResource(R.string.section_apps)) {
+                    Text(stringResource(R.string.apps_direct_only), style = MaterialTheme.typography.bodySmall)
                     SourceApp.entries.forEach { app ->
                         val installed = remember(app) { app.packages.filter { isInstalled(context, it) } }
                         SwitchRow(
