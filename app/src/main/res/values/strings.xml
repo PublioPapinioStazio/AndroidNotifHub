@@ -1,3 +1,87 @@
 <resources>
     <string name="app_name">AndroidNotifHub</string>
+
+    <!-- Notifiche in auto -->
+    <string name="channel_name">Messaggi in auto</string>
+    <string name="channel_description">Copie delle notifiche di Telegram e WhatsApp mostrate in Android Auto</string>
+    <string name="me">Io</string>
+    <string name="action_reply">Rispondi</string>
+    <string name="action_mark_read">Segna come letto</string>
+    <string name="test_chat_title">Notifica di prova</string>
+    <string name="test_message">Se vedi questo messaggio sullo schermo dell\'auto, le notifiche funzionano.</string>
+
+    <!-- Comuni -->
+    <string name="back">Indietro</string>
+    <string name="clear">Svuota</string>
+    <string name="yes">sì</string>
+    <string name="no">no</string>
+    <string name="app_chat">%1$s · %2$s</string>
+
+    <!-- Stato -->
+    <string name="section_permissions">Permessi</string>
+    <string name="perm_listener">Accesso alle notifiche</string>
+    <string name="perm_listener_desc">Serve per leggere le notifiche di Telegram e WhatsApp.</string>
+    <string name="perm_post">Notifiche di AndroidNotifHub</string>
+    <string name="perm_post_desc">Servono per mostrare i messaggi in Android Auto.</string>
+    <string name="granted">Concesso</string>
+    <string name="not_granted">Non concesso</string>
+    <string name="open_settings">Apri impostazioni</string>
+    <string name="allow">Consenti</string>
+
+    <string name="section_car">Android Auto</string>
+    <string name="car_connected">Collegato</string>
+    <string name="car_simulated">Collegamento simulato</string>
+    <string name="car_disconnected">Non collegato</string>
+    <string name="simulate_car">Simula collegamento</string>
+    <string name="simulate_car_desc">Solo nella versione di sviluppo: l\'app si comporta come se il telefono fosse collegato ad Android Auto.</string>
+    <string name="reply_mode">Azione Rispondi</string>
+    <string name="reply_mode_desc">Android Auto richiede l\'azione Rispondi, che in questa app non invia nulla. Se in auto le notifiche non compaiono, prova un\'altra variante.</string>
+    <string name="reply_mode_visible">Visibile</string>
+    <string name="reply_mode_invisible">Nascosta sul telefono</string>
+    <string name="reply_mode_none">Assente</string>
+    <string name="test_notification">Invia notifica di prova</string>
+
+    <string name="section_apps">App</string>
+    <string name="app_installed">Installata: %1$s</string>
+    <string name="app_not_installed">Non installata</string>
+
+    <string name="section_data">Dati</string>
+    <string name="history">Storico</string>
+    <string name="history_count">Messaggi nelle ultime 24 ore: %1$d</string>
+    <string name="excluded_chats">Chat escluse</string>
+    <string name="excluded_count">Chat escluse: %1$d</string>
+    <string name="diagnostics">Diagnostica</string>
+    <string name="diagnostics_desc">Le ultime notifiche di Telegram e WhatsApp lette dall\'app, anche quelle scartate.</string>
+
+    <!-- Storico -->
+    <string name="history_empty">Nessun messaggio. Lo storico contiene solo i messaggi arrivati con Android Auto collegato e li conserva per 24 ore.</string>
+    <string name="history_line">%1$s %2$s: %3$s</string>
+    <string name="exclude_chat">Escludi chat</string>
+
+    <!-- Chat escluse -->
+    <string name="excluded_empty">Nessuna chat esclusa. Puoi escludere una chat dallo storico o dalla diagnostica: i suoi messaggi non arriveranno più in auto.</string>
+    <string name="include_chat">Riattiva</string>
+
+    <!-- Diagnostica -->
+    <string name="diagnostics_empty">Nessuna notifica letta finora.</string>
+    <string name="diag_chat">Chat: %1$s</string>
+    <string name="diag_chat_group">Chat: %1$s (gruppo)</string>
+    <string name="diag_chat_none">Chat: non riconosciuta</string>
+    <string name="diag_key">Chiave chat: %1$s</string>
+    <string name="diag_messages">Messaggi estratti: %1$d · nuovi: %2$d</string>
+    <string name="diag_channel">Canale: %1$s · importanza: %2$s · ambient: %3$s</string>
+    <string name="diag_channel_alert">Suono canale: %1$s · vibrazione canale: %2$s · conversazione: %3$s</string>
+    <string name="diag_no_ranking">Dati di sistema sulla notifica non disponibili</string>
+    <string name="diag_meta">Categoria: %1$s · gruppo: %2$s · avviso gruppo: %3$s</string>
+    <string name="diag_flags">Flag: %1$s</string>
+    <string name="diag_style">MessagingStyle: %1$s</string>
+    <string name="diag_reason">Motivo rimozione: %1$s</string>
+
+    <string name="outcome_forwarded">Inoltrata</string>
+    <string name="outcome_not_connected">Non inoltrata: Android Auto non collegato</string>
+    <string name="outcome_silent">Scartata: notifica silenziosa</string>
+    <string name="outcome_excluded">Scartata: chat esclusa</string>
+    <string name="outcome_app_disabled">Scartata: app disattivata</string>
+    <string name="outcome_not_message">Ignorata: non è un messaggio</string>
+    <string name="outcome_removed">Rimossa dall\'app di origine</string>
 </resources>
