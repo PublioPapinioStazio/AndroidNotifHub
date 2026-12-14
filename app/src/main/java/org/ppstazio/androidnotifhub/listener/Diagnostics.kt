@@ -16,7 +16,6 @@ enum class Outcome(@param:StringRes val label: Int) {
     FORWARDED(R.string.outcome_forwarded),
     NOT_CONNECTED(R.string.outcome_not_connected),
     GROUP(R.string.outcome_group),
-    EXCLUDED(R.string.outcome_excluded),
     APP_DISABLED(R.string.outcome_app_disabled),
     NOT_MESSAGE(R.string.outcome_not_message),
     REMOVED(R.string.outcome_removed),

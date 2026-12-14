@@ -3,13 +3,22 @@ package org.ppstazio.androidnotifhub.auto
 import android.app.Notification
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.Shader
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.graphics.drawable.toBitmap
 import org.ppstazio.androidnotifhub.model.ChatRef
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
@@ -39,7 +48,64 @@ class SourceAppearance(private val context: Context) {
 
     fun color(packageName: String): Int? = colors[packageName]
 
-    fun photo(chat: ChatRef): Bitmap? = photos[key(chat)]
+    /**
+     * Avatar della chat per la nostra copia: foto del contatto (o iniziale del nome, se manca) ritagliata a cerchio,
+     * con attorno un anello del colore dell'app di origine. In Android Auto il badge sull'avatar è sempre l'icona di
+     * AndroidNotifHub: l'anello dice se il messaggio arriva da Telegram o da WhatsApp.
+     */
+    fun avatar(chat: ChatRef): Bitmap {
+        val size = photoPx
+        val center = size / 2f
+        val ringColor = colors[chat.packageName]
+        val ringWidth = if (ringColor != null) size * RING_RATIO else 0f
+        val gap = if (ringColor != null) size * GAP_RATIO else 0f
+        val innerRadius = center - ringWidth - gap
+
+        val result = createBitmap(size, size)
+        val canvas = Canvas(result)
+        val photo = photos[key(chat)]
+        if (photo != null) {
+            canvas.drawCircle(center, center, innerRadius, photoPaint(photo, center, innerRadius))
+        } else {
+            val background = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = PLACEHOLDER_COLOR }
+            canvas.drawCircle(center, center, innerRadius, background)
+            val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = Color.WHITE
+                textSize = innerRadius
+                textAlign = Paint.Align.CENTER
+                typeface = Typeface.DEFAULT_BOLD
+            }
+            canvas.drawText(initial(chat.chatTitle), center, center - (text.descent() + text.ascent()) / 2, text)
+        }
+        if (ringColor != null) {
+            val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = ringWidth
+                color = ringColor
+            }
+            canvas.drawCircle(center, center, center - ringWidth / 2, ring)
+        }
+        return result
+    }
+
+    /** Pennello che riempie un cerchio con la foto, ingrandita quanto basta a coprirlo e centrata. */
+    private fun photoPaint(photo: Bitmap, center: Float, radius: Float): Paint {
+        val diameter = radius * 2
+        val scale = diameter / min(photo.width, photo.height)
+        val matrix = Matrix().apply {
+            setScale(scale, scale)
+            postTranslate(center - photo.width * scale / 2, center - photo.height * scale / 2)
+        }
+        val shader = BitmapShader(photo, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { setLocalMatrix(matrix) }
+        return Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { this.shader = shader }
+    }
+
+    /** Prima lettera del nome (anche emoji), maiuscola. */
+    private fun initial(name: String): String {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return "?"
+        return String(Character.toChars(trimmed.codePointAt(0))).uppercase()
+    }
 
     /** Foto del mittente: dal Person dell'ultimo messaggio (Telegram) oppure dalla large icon (WhatsApp). */
     private fun contactPhoto(notification: Notification): Bitmap? {
@@ -58,5 +124,8 @@ class SourceAppearance(private val context: Context) {
 
     private companion object {
         const val SMALL_ICON_DP = 24
+        const val RING_RATIO = 0.07f
+        const val GAP_RATIO = 0.03f
+        const val PLACEHOLDER_COLOR = 0xFF607D8B.toInt()
     }
 }

@@ -56,19 +56,12 @@
     <string name="section_data">Dati</string>
     <string name="history">Storico</string>
     <string name="history_count">Messaggi nelle ultime 24 ore: %1$d</string>
-    <string name="excluded_chats">Chat escluse</string>
-    <string name="excluded_count">Chat escluse: %1$d</string>
     <string name="diagnostics">Diagnostica</string>
     <string name="diagnostics_desc">Le ultime notifiche di Telegram e WhatsApp lette dall\'app, anche quelle scartate.</string>
 
     <!-- Storico -->
     <string name="history_empty">Nessun messaggio. Lo storico contiene solo i messaggi arrivati con Android Auto collegato e li conserva per 24 ore.</string>
     <string name="history_line">%1$s %2$s: %3$s</string>
-    <string name="exclude_chat">Escludi chat</string>
-
-    <!-- Chat escluse -->
-    <string name="excluded_empty">Nessuna chat esclusa. Puoi escludere una chat dallo storico o dalla diagnostica: i suoi messaggi non arriveranno più in auto.</string>
-    <string name="include_chat">Riattiva</string>
 
     <!-- Diagnostica -->
     <string name="diagnostics_empty">Nessuna notifica letta finora.</string>
@@ -88,7 +81,6 @@
     <string name="outcome_forwarded">Inoltrata</string>
     <string name="outcome_not_connected">Non inoltrata: Android Auto non collegato</string>
     <string name="outcome_group">Scartata: chat di gruppo</string>
-    <string name="outcome_excluded">Scartata: chat esclusa</string>
     <string name="outcome_app_disabled">Scartata: app disattivata</string>
     <string name="outcome_not_message">Ignorata: non è un messaggio</string>
     <string name="outcome_removed">Rimossa dall\'app di origine</string>

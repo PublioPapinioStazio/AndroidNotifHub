@@ -71,19 +71,19 @@ class CarNotifier(
         }
         val style = NotificationCompat.MessagingStyle(self()).setGroupConversation(chat.isGroup)
         if (chat.isGroup) style.conversationTitle = chat.chatTitle
-        // Nelle chat dirette tutti i messaggi arrivano dallo stesso contatto: la sua foto vale per tutti.
-        val photo = if (chat.isGroup) null else appearance.photo(chat)
-        val photoIcon = photo?.let { IconCompat.createWithBitmap(it) }
+        // Nelle chat dirette tutti i messaggi arrivano dallo stesso contatto: il suo avatar vale per tutti.
+        val avatar = if (chat.isGroup) null else appearance.avatar(chat)
+        val avatarIcon = avatar?.let { IconCompat.createWithBitmap(it) }
         messages.forEach { message ->
             val sender = Person.Builder()
                 .setKey("${chat.chatKey}/${message.sender}")
                 .setName(message.sender)
-                .setIcon(photoIcon)
+                .setIcon(avatarIcon)
                 .build()
             style.addMessage(message.text, message.timestamp, sender)
         }
-        val shortcut = if (chat.isGroup) null else publishConversation(chat, photo)
-        post(chat, style, messages.last().timestamp, openApp(chat.packageName), photo, shortcut)
+        val shortcut = if (chat.isGroup) null else publishConversation(chat, avatar)
+        post(chat, style, messages.last().timestamp, openApp(chat.packageName), avatar, shortcut)
     }
 
     /**

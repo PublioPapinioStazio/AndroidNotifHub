@@ -3,7 +3,6 @@ package org.ppstazio.androidnotifhub.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,14 +15,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.ppstazio.androidnotifhub.R
-import org.ppstazio.androidnotifhub.data.ExcludedChat
 import org.ppstazio.androidnotifhub.data.MessageEntity
 import org.ppstazio.androidnotifhub.model.SourceApp
 
@@ -51,11 +48,7 @@ fun HistoryScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(chats, key = { "${it.first().packageName}|${it.first().chatKey}" }) { chatMessages ->
-                    val first = chatMessages.first()
-                    ChatCard(
-                        messages = chatMessages,
-                        onExclude = { viewModel.exclude(ExcludedChat(first.packageName, first.chatKey, first.chatTitle)) },
-                    )
+                    ChatCard(messages = chatMessages)
                 }
             }
         }
@@ -63,19 +56,15 @@ fun HistoryScreen(viewModel: MainViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-private fun ChatCard(messages: List<MessageEntity>, onExclude: () -> Unit) {
+private fun ChatCard(messages: List<MessageEntity>) {
     val first = messages.first()
     val appLabel = SourceApp.fromPackage(first.packageName)?.label ?: first.packageName
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.app_chat, appLabel, first.chatTitle),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = onExclude) { Text(stringResource(R.string.exclude_chat)) }
-            }
+            Text(
+                stringResource(R.string.app_chat, appLabel, first.chatTitle),
+                style = MaterialTheme.typography.titleSmall,
+            )
             messages.sortedBy { it.timestamp }.forEach { message ->
                 Text(
                     stringResource(R.string.history_line, formatTime(message.timestamp), message.sender, message.text),

@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-enum class Screen { STATUS, HISTORY, EXCLUDED, DIAGNOSTICS }
+enum class Screen { STATUS, HISTORY, DIAGNOSTICS }
 
 @Composable
 private fun HubRoot(viewModel: MainViewModel = viewModel()) {
@@ -35,7 +35,6 @@ private fun HubRoot(viewModel: MainViewModel = viewModel()) {
     when (screen) {
         Screen.STATUS -> StatusScreen(viewModel, onOpen = { screen = it })
         Screen.HISTORY -> HistoryScreen(viewModel, onBack = goBack)
-        Screen.EXCLUDED -> ExcludedScreen(viewModel, onBack = goBack)
         Screen.DIAGNOSTICS -> DiagnosticsScreen(viewModel, onBack = goBack)
     }
 }

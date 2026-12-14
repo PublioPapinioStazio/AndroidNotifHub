@@ -24,13 +24,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.ppstazio.androidnotifhub.R
-import org.ppstazio.androidnotifhub.data.ExcludedChat
 import org.ppstazio.androidnotifhub.listener.DiagEntry
 
 @Composable
 fun DiagnosticsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     val entries by viewModel.diagnostics.collectAsStateWithLifecycle()
-    val settings by viewModel.settings.collectAsStateWithLifecycle()
 
     HubScaffold(
         title = stringResource(R.string.diagnostics),
@@ -49,24 +47,14 @@ fun DiagnosticsScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(entries, key = { it.id }) { entry ->
-                    val chat = entry.chat
-                    DiagCard(
-                        entry = entry,
-                        onExclude = if (chat != null && !settings.isExcluded(chat.packageName, chat.chatKey)) {
-                            { viewModel.exclude(ExcludedChat(chat.packageName, chat.chatKey, chat.chatTitle)) }
-                        } else {
-                            null
-                        },
-                    )
-                }
+                items(entries, key = { it.id }) { entry -> DiagCard(entry) }
             }
         }
     }
 }
 
 @Composable
-private fun DiagCard(entry: DiagEntry, onExclude: (() -> Unit)?) {
+private fun DiagCard(entry: DiagEntry) {
     val yes = stringResource(R.string.yes)
     val no = stringResource(R.string.no)
     fun flag(value: Boolean) = if (value) yes else no
@@ -130,9 +118,6 @@ private fun DiagCard(entry: DiagEntry, onExclude: (() -> Unit)?) {
             Text(stringResource(R.string.diag_style, flag(entry.hasMessagingStyle)), style = lineStyle)
             entry.removalReason?.let {
                 Text(stringResource(R.string.diag_reason, removalReasonName(it)), style = lineStyle)
-            }
-            if (onExclude != null) {
-                TextButton(onClick = onExclude) { Text(stringResource(R.string.exclude_chat)) }
             }
         }
     }

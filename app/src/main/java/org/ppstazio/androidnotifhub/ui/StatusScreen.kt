@@ -165,12 +165,6 @@ fun StatusScreen(viewModel: MainViewModel, onOpen: (Screen) -> Unit) {
                     )
                     HorizontalDivider()
                     NavRow(
-                        title = stringResource(R.string.excluded_chats),
-                        subtitle = stringResource(R.string.excluded_count, settings.excludedChats.size),
-                        onClick = { onOpen(Screen.EXCLUDED) },
-                    )
-                    HorizontalDivider()
-                    NavRow(
                         title = stringResource(R.string.diagnostics),
                         subtitle = stringResource(R.string.diagnostics_desc),
                         onClick = { onOpen(Screen.DIAGNOSTICS) },

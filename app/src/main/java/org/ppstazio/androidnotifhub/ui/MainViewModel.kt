@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.ppstazio.androidnotifhub.auto.CarState
 import org.ppstazio.androidnotifhub.container
-import org.ppstazio.androidnotifhub.data.ExcludedChat
 import org.ppstazio.androidnotifhub.data.HubSettings
 import org.ppstazio.androidnotifhub.data.MessageEntity
 import org.ppstazio.androidnotifhub.data.PhoneVisibility
@@ -46,17 +45,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setPhoneVisibility(visibility: PhoneVisibility) {
         viewModelScope.launch { container.settings.setPhoneVisibility(visibility) }
-    }
-
-    fun exclude(chat: ExcludedChat) {
-        viewModelScope.launch {
-            container.settings.exclude(chat)
-            container.notifier.cancel(chat.packageName, chat.chatKey)
-        }
-    }
-
-    fun include(chat: ExcludedChat) {
-        viewModelScope.launch { container.settings.include(chat) }
     }
 
     fun clearHistory() {
