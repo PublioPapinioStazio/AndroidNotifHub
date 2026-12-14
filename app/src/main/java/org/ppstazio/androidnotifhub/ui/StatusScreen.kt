@@ -46,7 +46,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.ppstazio.androidnotifhub.BuildConfig
 import org.ppstazio.androidnotifhub.R
 import org.ppstazio.androidnotifhub.data.PhoneVisibility
-import org.ppstazio.androidnotifhub.data.ReplyMode
 import org.ppstazio.androidnotifhub.listener.HubNotificationListener
 import org.ppstazio.androidnotifhub.model.SourceApp
 
@@ -122,15 +121,6 @@ fun StatusScreen(viewModel: MainViewModel, onOpen: (Screen) -> Unit) {
                         selected = settings.phoneVisibility,
                         label = ::phoneVisibilityLabel,
                         onSelect = viewModel::setPhoneVisibility,
-                    )
-                    HorizontalDivider()
-                    OptionGroup(
-                        title = stringResource(R.string.reply_mode),
-                        description = stringResource(R.string.reply_mode_desc),
-                        options = ReplyMode.entries,
-                        selected = settings.replyMode,
-                        label = ::replyModeLabel,
-                        onSelect = viewModel::setReplyMode,
                     )
                     HorizontalDivider()
                     OutlinedButton(onClick = viewModel::sendTestNotification, enabled = postGranted) {
@@ -227,13 +217,6 @@ private fun <T> OptionGroup(
             OptionRow(stringResource(label(option)), selected = option == selected, onSelect = { onSelect(option) })
         }
     }
-}
-
-@StringRes
-private fun replyModeLabel(mode: ReplyMode): Int = when (mode) {
-    ReplyMode.VISIBLE -> R.string.reply_mode_visible
-    ReplyMode.INVISIBLE -> R.string.reply_mode_invisible
-    ReplyMode.NONE -> R.string.reply_mode_none
 }
 
 @StringRes

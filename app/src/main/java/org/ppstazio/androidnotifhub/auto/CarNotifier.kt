@@ -24,7 +24,6 @@ import androidx.core.graphics.drawable.IconCompat
 import org.ppstazio.androidnotifhub.R
 import org.ppstazio.androidnotifhub.data.MessageEntity
 import org.ppstazio.androidnotifhub.data.PhoneVisibility
-import org.ppstazio.androidnotifhub.data.ReplyMode
 import org.ppstazio.androidnotifhub.data.SettingsRepository
 import org.ppstazio.androidnotifhub.model.ChatRef
 import org.ppstazio.androidnotifhub.model.SourceApp
@@ -180,12 +179,9 @@ class CarNotifier(
         if (smallIcon != null) builder.setSmallIcon(smallIcon) else builder.setSmallIcon(R.drawable.ic_stat_notifhub)
         appearance.color(chat.packageName)?.let { builder.setColor(it) }
 
-        val reply = replyAction(chat, tag)
-        when (settings.state.value.replyMode) {
-            ReplyMode.VISIBLE -> builder.addAction(reply)
-            ReplyMode.INVISIBLE -> builder.addInvisibleAction(reply)
-            ReplyMode.NONE -> Unit
-        }
+        // Provato in auto: senza l'azione Rispondi Android Auto non mostra la notifica; come azione invisibile la
+        // accetta e la notifica appare identica, mentre sul telefono il pulsante non c'è.
+        builder.addInvisibleAction(replyAction(chat, tag))
         manager.notify(tag, NOTIFICATION_ID, builder.build())
     }
 
