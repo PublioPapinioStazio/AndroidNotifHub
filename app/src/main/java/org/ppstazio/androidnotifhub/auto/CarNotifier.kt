@@ -6,9 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.RectF
 import android.net.Uri
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationChannelCompat
@@ -19,14 +16,12 @@ import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
 import org.ppstazio.androidnotifhub.R
 import org.ppstazio.androidnotifhub.data.MessageEntity
 import org.ppstazio.androidnotifhub.model.ChatRef
 import org.ppstazio.androidnotifhub.model.SourceApp
 import org.ppstazio.androidnotifhub.ui.MainActivity
-import kotlin.math.roundToInt
 
 /**
  * Pubblica le notifiche nel formato richiesto da Android Auto: MessagingStyle, azione Segna come letto e
@@ -36,7 +31,7 @@ class CarNotifier(private val context: Context) {
     private val manager = NotificationManagerCompat.from(context)
     private val appearance = SourceAppearance(context)
 
-    /** Prende icona, colore e foto del contatto dalla notifica originale, per usarli nella nostra copia. */
+    /** Prende colore dell'app di origine e foto del contatto dalla notifica originale, per l'avatar della copia. */
     fun rememberAppearance(chat: ChatRef, sbn: StatusBarNotification) = appearance.remember(chat, sbn)
 
     /**
@@ -92,28 +87,13 @@ class CarNotifier(private val context: Context) {
             .setLongLived(true)
             .setPerson(person)
             .setIntent(Intent(context, MainActivity::class.java).setAction(Intent.ACTION_VIEW))
-        photo?.let { builder.setIcon(IconCompat.createWithAdaptiveBitmap(adaptivePhoto(it))) }
+        // Immagine normale, non adattiva: l'avatar è già rotondo con angoli trasparenti. Un'icona adattiva verrebbe
+        // ritagliata con la forma delle icone del telefono e le parti trasparenti riempite di nero.
+        photo?.let { builder.setIcon(IconCompat.createWithBitmap(it)) }
         val shortcut = builder.build()
         return runCatching { ShortcutManagerCompat.pushDynamicShortcut(context, shortcut) }
             .map { shortcut }
             .getOrNull()
-    }
-
-    /**
-     * Mette la foto nella zona visibile di un'icona adattiva (72 su 108 unità), così la maschera del sistema non
-     * la ritaglia.
-     */
-    private fun adaptivePhoto(photo: Bitmap): Bitmap {
-        val size = (photo.width * ADAPTIVE_FULL / ADAPTIVE_VISIBLE).roundToInt()
-        val inset = (size - photo.width) / 2f
-        val result = createBitmap(size, size)
-        Canvas(result).drawBitmap(
-            photo,
-            null,
-            RectF(inset, inset, size - inset, size - inset),
-            Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG),
-        )
-        return result
     }
 
     fun showTest() {
@@ -160,10 +140,10 @@ class CarNotifier(private val context: Context) {
         SourceApp.fromPackage(chat.packageName)?.let { builder.setSubText(it.label) }
         shortcut?.let { builder.setShortcutInfo(it) }
 
-        // Icona e colore dell'app di origine; se non disponibili (o per la notifica di prova), quelli di AndroidNotifHub.
-        val smallIcon = appearance.smallIcon(chat.packageName)
-        if (smallIcon != null) builder.setSmallIcon(smallIcon) else builder.setSmallIcon(R.drawable.ic_stat_notifhub)
-        appearance.color(chat.packageName)?.let { builder.setColor(it) }
+        // Icona e colore di AndroidNotifHub, come il badge che mostra Android Auto: l'app di origine la indica l'anello
+        // colorato attorno all'avatar.
+        builder.setSmallIcon(R.drawable.ic_stat_notifhub)
+        builder.setColor(ContextCompat.getColor(context, R.color.ic_launcher_background))
 
         // Provato in auto: senza l'azione Rispondi Android Auto non mostra la notifica; come azione invisibile la
         // accetta e la notifica appare identica, mentre sul telefono il pulsante non c'è.
@@ -246,10 +226,6 @@ class CarNotifier(private val context: Context) {
         private const val SELF_KEY = "self"
         private const val TEST_PACKAGE = "test"
         private const val TEST_CHAT_KEY = "test"
-
-        // Icona adattiva: 108 unità in tutto, la maschera ne lascia visibili 72 al centro.
-        private const val ADAPTIVE_FULL = 108f
-        private const val ADAPTIVE_VISIBLE = 72f
 
         private fun tag(packageName: String, chatKey: String) = "$packageName|$chatKey"
     }

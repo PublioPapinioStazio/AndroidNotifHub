@@ -14,39 +14,29 @@ import android.graphics.drawable.Drawable
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
 import androidx.core.graphics.createBitmap
-import androidx.core.graphics.drawable.IconCompat
 import androidx.core.graphics.drawable.toBitmap
 import org.ppstazio.androidnotifhub.model.ChatRef
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.min
-import kotlin.math.roundToInt
 
 /**
- * Aspetto preso dalle notifiche originali: icona piccola e colore dell'app di origine, foto del contatto.
- * Tutto viene convertito in bitmap (le icone originali puntano a risorse o URI di altre app) e resta solo in memoria.
+ * Aspetto preso dalle notifiche originali: colore dell'app di origine (per l'anello) e foto del contatto.
+ * La foto viene convertita in bitmap (le icone originali puntano a risorse o URI di altre app). Tutto resta solo in
+ * memoria.
  */
 class SourceAppearance(private val context: Context) {
 
-    private val smallIcons = ConcurrentHashMap<String, IconCompat>()
     private val colors = ConcurrentHashMap<String, Int>()
     private val photos = ConcurrentHashMap<String, Bitmap>()
 
-    private val smallIconPx = (SMALL_ICON_DP * context.resources.displayMetrics.density).roundToInt()
     private val photoPx = context.resources.getDimensionPixelSize(android.R.dimen.notification_large_icon_width)
 
     /** Aggiorna l'aspetto con l'ultima notifica originale della chat. Da chiamare fuori dal thread principale. */
     fun remember(chat: ChatRef, sbn: StatusBarNotification) {
         val notification = sbn.notification
-        notification.smallIcon
-            ?.let { icon -> render(smallIconPx) { icon.loadDrawable(context) } }
-            ?.let { smallIcons[chat.packageName] = IconCompat.createWithBitmap(it) }
         if (notification.color != Notification.COLOR_DEFAULT) colors[chat.packageName] = notification.color
         contactPhoto(notification)?.let { photos[key(chat)] = it }
     }
-
-    fun smallIcon(packageName: String): IconCompat? = smallIcons[packageName]
-
-    fun color(packageName: String): Int? = colors[packageName]
 
     /**
      * Avatar della chat per la nostra copia: foto del contatto (o iniziale del nome, se manca) ritagliata a cerchio,
@@ -123,7 +113,6 @@ class SourceAppearance(private val context: Context) {
     private fun key(chat: ChatRef) = "${chat.packageName}|${chat.chatKey}"
 
     private companion object {
-        const val SMALL_ICON_DP = 24
         const val RING_RATIO = 0.07f
         const val GAP_RATIO = 0.03f
         const val PLACEHOLDER_COLOR = 0xFF607D8B.toInt()
