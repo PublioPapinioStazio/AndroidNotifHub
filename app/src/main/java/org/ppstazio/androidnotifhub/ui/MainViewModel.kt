@@ -11,7 +11,6 @@ import org.ppstazio.androidnotifhub.auto.CarState
 import org.ppstazio.androidnotifhub.container
 import org.ppstazio.androidnotifhub.data.HubSettings
 import org.ppstazio.androidnotifhub.data.MessageEntity
-import org.ppstazio.androidnotifhub.data.PhoneVisibility
 import org.ppstazio.androidnotifhub.listener.DiagEntry
 import org.ppstazio.androidnotifhub.model.SourceApp
 
@@ -36,10 +35,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setSimulateCar(enabled: Boolean) {
         viewModelScope.launch { container.settings.setSimulateCar(enabled) }
-    }
-
-    fun setPhoneVisibility(visibility: PhoneVisibility) {
-        viewModelScope.launch { container.settings.setPhoneVisibility(visibility) }
     }
 
     fun clearHistory() {

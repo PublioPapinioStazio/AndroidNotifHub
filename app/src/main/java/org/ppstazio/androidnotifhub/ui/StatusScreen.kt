@@ -9,7 +9,6 @@ import android.content.pm.PackageManager
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,13 +18,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -45,7 +40,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.ppstazio.androidnotifhub.BuildConfig
 import org.ppstazio.androidnotifhub.R
-import org.ppstazio.androidnotifhub.data.PhoneVisibility
 import org.ppstazio.androidnotifhub.listener.HubNotificationListener
 import org.ppstazio.androidnotifhub.model.SourceApp
 
@@ -113,15 +107,6 @@ fun StatusScreen(viewModel: MainViewModel, onOpen: (Screen) -> Unit) {
                             onCheckedChange = viewModel::setSimulateCar,
                         )
                     }
-                    HorizontalDivider()
-                    OptionGroup(
-                        title = stringResource(R.string.phone_visibility),
-                        description = stringResource(R.string.phone_visibility_desc),
-                        options = PhoneVisibility.entries,
-                        selected = settings.phoneVisibility,
-                        label = ::phoneVisibilityLabel,
-                        onSelect = viewModel::setPhoneVisibility,
-                    )
                     HorizontalDivider()
                     OutlinedButton(onClick = viewModel::sendTestNotification, enabled = postGranted) {
                         Text(stringResource(R.string.test_notification))
@@ -197,46 +182,6 @@ private fun SwitchRow(title: String, description: String?, checked: Boolean, onC
             if (description != null) Text(description, style = MaterialTheme.typography.bodySmall)
         }
         Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
-}
-
-/** Gruppo di opzioni a scelta singola, con titolo e descrizione. */
-@Composable
-private fun <T> OptionGroup(
-    title: String,
-    description: String,
-    options: List<T>,
-    selected: T,
-    label: (T) -> Int,
-    onSelect: (T) -> Unit,
-) {
-    Text(title, style = MaterialTheme.typography.bodyLarge)
-    Text(description, style = MaterialTheme.typography.bodySmall)
-    Column(Modifier.selectableGroup()) {
-        options.forEach { option ->
-            OptionRow(stringResource(label(option)), selected = option == selected, onSelect = { onSelect(option) })
-        }
-    }
-}
-
-@StringRes
-private fun phoneVisibilityLabel(visibility: PhoneVisibility): Int = when (visibility) {
-    PhoneVisibility.NORMAL -> R.string.phone_visibility_normal
-    PhoneVisibility.SILENT -> R.string.phone_visibility_silent
-    PhoneVisibility.MINIMIZED -> R.string.phone_visibility_minimized
-}
-
-@Composable
-private fun OptionRow(label: String, selected: Boolean, onSelect: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, onClick = onSelect, role = Role.RadioButton)
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Text(label, modifier = Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyMedium)
     }
 }
 

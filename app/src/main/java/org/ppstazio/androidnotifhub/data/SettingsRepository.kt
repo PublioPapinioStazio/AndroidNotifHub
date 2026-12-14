@@ -5,7 +5,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,16 +16,9 @@ import org.ppstazio.androidnotifhub.model.SourceApp
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
-/**
- * Quanto è visibile sul telefono la nostra copia per l'auto. Android Auto mostra solo le notifiche presenti sul
- * telefono, quindi non si può nascondere del tutto: si può solo renderla discreta.
- */
-enum class PhoneVisibility { NORMAL, SILENT, MINIMIZED }
-
 data class HubSettings(
     val enabledApps: Set<SourceApp> = SourceApp.entries.toSet(),
     val simulateCar: Boolean = false,
-    val phoneVisibility: PhoneVisibility = PhoneVisibility.NORMAL,
 )
 
 class SettingsRepository(context: Context, scope: CoroutineScope) {
@@ -48,20 +40,13 @@ class SettingsRepository(context: Context, scope: CoroutineScope) {
         store.edit { it[SIMULATE_CAR] = enabled }
     }
 
-    suspend fun setPhoneVisibility(visibility: PhoneVisibility) {
-        store.edit { it[PHONE_VISIBILITY] = visibility.name }
-    }
-
     private fun Preferences.toSettings() = HubSettings(
         enabledApps = SourceApp.entries.filter { this[appKey(it)] ?: true }.toSet(),
         simulateCar = this[SIMULATE_CAR] ?: false,
-        phoneVisibility = this[PHONE_VISIBILITY]?.let { name -> PhoneVisibility.entries.firstOrNull { it.name == name } }
-            ?: PhoneVisibility.NORMAL,
     )
 
     private companion object {
         val SIMULATE_CAR = booleanPreferencesKey("simulate_car")
-        val PHONE_VISIBILITY = stringPreferencesKey("phone_visibility")
 
         fun appKey(app: SourceApp) = booleanPreferencesKey("app_enabled_${app.name}")
     }

@@ -33,12 +33,12 @@ class AppContainer(app: Application) {
     private val database = Room.databaseBuilder(app, HubDatabase::class.java, HubDatabase.NAME).build()
     val messages = MessageRepository(database.messageDao())
     val diagnostics = DiagnosticsLog()
-    val notifier = CarNotifier(app, settings)
+    val notifier = CarNotifier(app)
     val connection = ConnectionMonitor(app, settings, scope, onDisconnected = notifier::cancelAll)
     val processor = NotificationProcessor(scope, settings, messages, connection, notifier, diagnostics)
 
     init {
-        notifier.createChannels()
+        notifier.createChannel()
         scope.launch { messages.purgeOld() }
     }
 }

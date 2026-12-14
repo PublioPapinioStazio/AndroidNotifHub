@@ -23,8 +23,6 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.IconCompat
 import org.ppstazio.androidnotifhub.R
 import org.ppstazio.androidnotifhub.data.MessageEntity
-import org.ppstazio.androidnotifhub.data.PhoneVisibility
-import org.ppstazio.androidnotifhub.data.SettingsRepository
 import org.ppstazio.androidnotifhub.model.ChatRef
 import org.ppstazio.androidnotifhub.model.SourceApp
 import org.ppstazio.androidnotifhub.ui.MainActivity
@@ -34,10 +32,7 @@ import kotlin.math.roundToInt
  * Pubblica le notifiche nel formato richiesto da Android Auto: MessagingStyle, azione Segna come letto e
  * azione Rispondi. Una notifica per chat. Le notifiche originali non vengono mai toccate.
  */
-class CarNotifier(
-    private val context: Context,
-    private val settings: SettingsRepository,
-) {
+class CarNotifier(private val context: Context) {
     private val manager = NotificationManagerCompat.from(context)
     private val appearance = SourceAppearance(context)
 
@@ -45,21 +40,17 @@ class CarNotifier(
     fun rememberAppearance(chat: ChatRef, sbn: StatusBarNotification) = appearance.remember(chat, sbn)
 
     /**
-     * Un canale per ogni livello di visibilità sul telefono: l'importanza di un canale non si può cambiare da
-     * codice dopo la creazione.
+     * Canale ad alta importanza: provato in auto, con importanza bassa o minima Android Auto non mostra la notifica a
+     * comparsa ma solo il contatore nell'elenco notifiche.
      */
-    fun createChannels() {
-        val channels = listOf(
-            Triple(CHANNEL_NORMAL, NotificationManagerCompat.IMPORTANCE_HIGH, R.string.channel_name),
-            Triple(CHANNEL_SILENT, NotificationManagerCompat.IMPORTANCE_LOW, R.string.channel_silent_name),
-            Triple(CHANNEL_MIN, NotificationManagerCompat.IMPORTANCE_MIN, R.string.channel_min_name),
-        ).map { (id, importance, name) ->
-            NotificationChannelCompat.Builder(id, importance)
-                .setName(context.getString(name))
-                .setDescription(context.getString(R.string.channel_description))
-                .build()
-        }
-        manager.createNotificationChannelsCompat(channels)
+    fun createChannel() {
+        val channel = NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_HIGH)
+            .setName(context.getString(R.string.channel_name))
+            .setDescription(context.getString(R.string.channel_description))
+            .build()
+        manager.createNotificationChannel(channel)
+        // Canali delle versioni precedenti (visibilità silenziosa e minima), da togliere dalle impostazioni.
+        OBSOLETE_CHANNELS.forEach { manager.deleteNotificationChannel(it) }
     }
 
     /** Mostra i messaggi non letti di una chat. Se non ce ne sono, toglie la notifica. */
@@ -156,12 +147,7 @@ class CarNotifier(
         ) return
 
         val tag = tag(chat.packageName, chat.chatKey)
-        val channel = when (settings.state.value.phoneVisibility) {
-            PhoneVisibility.NORMAL -> CHANNEL_NORMAL
-            PhoneVisibility.SILENT -> CHANNEL_SILENT
-            PhoneVisibility.MINIMIZED -> CHANNEL_MIN
-        }
-        val builder = NotificationCompat.Builder(context, channel)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setStyle(style)
             .setLargeIcon(photo)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
@@ -251,9 +237,8 @@ class CarNotifier(
     )
 
     companion object {
-        private const val CHANNEL_NORMAL = "car_messages"
-        private const val CHANNEL_SILENT = "car_messages_silent"
-        private const val CHANNEL_MIN = "car_messages_min"
+        private const val CHANNEL_ID = "car_messages"
+        private val OBSOLETE_CHANNELS = listOf("car_messages_silent", "car_messages_min")
         const val EXTRA_PACKAGE = "org.ppstazio.androidnotifhub.extra.PACKAGE"
         const val EXTRA_CHAT_KEY = "org.ppstazio.androidnotifhub.extra.CHAT_KEY"
         const val KEY_REPLY = "reply"
