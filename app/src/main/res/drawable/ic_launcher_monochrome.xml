@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sagoma del fumetto per le icone a tema: conta solo la parte opaca, i tre puntini sono fori. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M40.75,36.75H67.5A5,5 0,0 1,72.5 41.75V56.25A5,5 0,0 1,67.5 61.25H50L41.75,70.75V61.25H40.75A5,5 0,0 1,35.75 56.25V41.75A5,5 0,0 1,40.75 36.75Z M44,49.5a2,2 0,1 0,4 0a2,2 0,1 0,-4 0Z M51.75,49.5a2,2 0,1 0,4 0a2,2 0,1 0,-4 0Z M59.5,49.5a2,2 0,1 0,4 0a2,2 0,1 0,-4 0Z" />
+</vector>
